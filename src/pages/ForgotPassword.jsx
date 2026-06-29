@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { useAuth } from '../contexts/AuthContext';
 import { Link } from 'react-router-dom';
 
@@ -7,11 +7,21 @@ export default function ForgotPassword() {
   const [error, setError] = useState('');
   const [message, setMessage] = useState('');
   const [loading, setLoading] = useState(false);
+  const [cooldown, setCooldown] = useState(0);
   
   const { resetPassword } = useAuth();
 
+  useEffect(() => {
+    if (cooldown > 0) {
+      const timer = setTimeout(() => setCooldown(c => c - 1), 1000);
+      return () => clearTimeout(timer);
+    }
+  }, [cooldown]);
+
   const handleSubmit = async (e) => {
     e.preventDefault();
+    if (cooldown > 0 || loading) return;
+    
     setError('');
     setMessage('');
     setLoading(true);
@@ -19,9 +29,15 @@ export default function ForgotPassword() {
     const { error } = await resetPassword(email);
     
     if (error) {
-      setError(error.message);
+      if (error.message?.toLowerCase().includes('rate limit') || error.status === 429) {
+        setError('Você solicitou muitos e-mails em pouco tempo. Aguarde alguns minutos antes de tentar novamente.');
+        setCooldown(60); // Previne tentativas em excesso
+      } else {
+        setError(error.message);
+      }
     } else {
       setMessage('Instruções de recuperação enviadas para o seu e-mail.');
+      setCooldown(60); // Cooldown após sucesso
     }
     setLoading(false);
   };
@@ -46,8 +62,8 @@ export default function ForgotPassword() {
             />
           </div>
           
-          <button type="submit" disabled={loading} className="btn-primary w-full disabled:opacity-50">
-            {loading ? 'Enviando...' : 'Enviar instruções'}
+          <button type="submit" disabled={loading || cooldown > 0} className="btn-primary w-full disabled:opacity-50 transition-opacity">
+            {loading ? 'Enviando...' : cooldown > 0 ? `Aguarde ${cooldown}s` : 'Enviar instruções'}
           </button>
         </form>
         

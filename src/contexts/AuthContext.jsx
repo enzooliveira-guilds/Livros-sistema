@@ -39,8 +39,9 @@ export function AuthProvider({ children }) {
   };
 
   const resetPassword = async (email) => {
+    const siteUrl = import.meta.env.VITE_APP_URL || window.location.origin;
     return supabase.auth.resetPasswordForEmail(email, {
-      redirectTo: `${window.location.origin}/reset-password`,
+      redirectTo: `${siteUrl}/reset-password`,
     });
   };
 
