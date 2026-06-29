@@ -1,0 +1,84 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+@layer base {
+  :root {
+    --background: 255 255 255;
+    --foreground: 15 23 42;
+    --card: 255 255 255;
+    --card-foreground: 15 23 42;
+  }
+
+  .dark {
+    --background: 15 23 42;
+    --foreground: 248 250 252;
+    --card: 30 41 59;
+    --card-foreground: 248 250 252;
+  }
+
+  body {
+    @apply bg-theme-bg text-theme-text transition-colors duration-500 font-sans;
+  }
+}
+
+@layer components {
+  .glass-card {
+    @apply bg-theme-card backdrop-blur-xl border border-theme-border shadow-xl rounded-2xl transition-colors duration-500;
+  }
+
+  /* Global Form Controls for Theme Contrast */
+  .theme-input, .theme-select, .theme-textarea {
+    @apply w-full px-3 py-2 rounded-lg outline-none transition-colors;
+    background-color: var(--theme-input-bg);
+    color: var(--theme-input-text);
+    border: 1px solid var(--theme-input-border);
+  }
+  
+  .theme-input:focus, .theme-select:focus, .theme-textarea:focus {
+    @apply ring-1 ring-theme-primary;
+    border-color: var(--theme-primary);
+  }
+  
+  .theme-input::placeholder, .theme-textarea::placeholder {
+    color: var(--theme-input-placeholder) !important;
+  }
+
+  .theme-select {
+    color: var(--theme-input-text);
+  }
+  
+  .theme-select option {
+    background-color: var(--theme-modal); /* opaque fallback for options */
+    color: var(--theme-input-text);
+  }
+  
+  .theme-checkbox {
+    @apply w-4 h-4 rounded text-theme-primary focus:ring-theme-primary cursor-pointer transition-colors;
+    background-color: var(--theme-input-bg);
+    border: 1px solid var(--theme-input-border);
+  }
+
+  @keyframes fadeInUp {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 20px);
+    }
+    to {
+      opacity: 1;
+      transform: translate(-50%, 0);
+    }
+  }
+
+  .animate-fade-in-up {
+    animation: fadeInUp 0.3s ease-out forwards;
+  }
+  
+  .btn-primary {
+    @apply px-4 py-2 bg-theme-primary hover:bg-theme-primary-hover text-white rounded-lg font-medium transition-all shadow-md hover:shadow-lg active:scale-95;
+  }
+  
+  .btn-secondary {
+    @apply px-4 py-2 bg-slate-200 hover:bg-slate-300 dark:bg-slate-800 dark:hover:bg-slate-700 text-slate-800 dark:text-slate-200 rounded-lg font-medium transition-all shadow-md hover:shadow-lg active:scale-95;
+  }
+}
